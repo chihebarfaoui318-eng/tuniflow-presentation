@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TuniFlow : la plateforme qui met en relation les entreprises ayant des besoins de transport et les transporteurs. Film de présentation.">
+<meta property="og:title" content="TuniFlow · Film de présentation">
+<meta property="og:description" content="Clients et transporteurs, réunis sur une seule plateforme.">
+<meta property="og:image" content="poster.jpg">
+<title>TuniFlow · Film de présentation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Manrope:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#050608;--ink:#F5F3EF;--mute:#A4A5AA;--gold:#C6A875;--gold2:#E3D0AA;--line:rgba(245,243,239,.1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:clamp(40px,8vw,90px) 20px 30px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:12px;margin-bottom:34px}
+.logo svg{width:34px;height:34px}
+.logo b{font:500 20px Cormorant Garamond,serif;letter-spacing:.32em;padding-left:.1em}
+h1{font:300 clamp(40px,7vw,86px)/1 Cormorant Garamond,serif;margin:0 0 18px}
+h1 em{color:var(--gold2)}
+header p{color:var(--mute);margin:0 auto;max-width:52ch}
+</style>
+<header>
+  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="none" stroke="#C6A875" stroke-width="1"/><path d="M7.5 12.5c4.6-4.6 12.4-4.6 17 0M7.5 19.5c4.6 4.6 12.4 4.6 17 0" fill="none" stroke="#F5F3EF" stroke-width="1.4" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#C6A875"/></svg><b>TUNIFLOW</b></div>
+  <h1>The world <em>in motion.</em></h1>
+  <p>Le film de présentation de la plateforme TuniFlow.</p>
+</header>
+<style>
+main{max-width:1240px;margin:0 auto;padding:10px 20px 80px;display:grid;gap:clamp(56px,9vw,110px)}
+section h2{font:300 clamp(28px,3.6vw,44px)/1.1 Cormorant Garamond,serif;margin:0 0 6px}
+section .k{font:500 13px Manrope,sans-serif;color:var(--gold);margin:0 0 12px}
+section .d{color:var(--mute);margin:0 0 22px;max-width:60ch}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;border:1px solid var(--line)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;text-align:center;padding:30px 20px 46px}
+</style>
+<main>
+  <section>
+    <p class="k">Film de présentation · 2 min 48</p>
+    <h2>Clients et transporteurs</h2>
+    <p class="d">Comment un client publie sa demande et choisit une offre, comment un transporteur trouve et répond aux demandes, et comment TuniFlow les relie.</p>
+    <video controls playsinline preload="metadata" poster="poster.jpg" src="tuniflow.mp4"></video>
+  </section>
+</main>
+<footer>TuniFlow · Connecter le monde. Simplifier le commerce international.</footer>
+</body>
+</html>
