@@ -570,6 +570,8 @@ details.adv summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--ac
 .sw-wd{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);vertical-align:-2px;margin-right:6px}
 .tabs{display:flex;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:none;white-space:nowrap}
 </style>
+<script>window.TF_CONFIG={url:"https://kaxlsvixzlhcabuppndd.supabase.co",key:"sb_publishable_LKu-2YRpmNMELL3AqFbIxQ_5Xv_VLS1"};</script>
+<script src="vendor/supabase.js"></script>
 <script src="plan.js"></script>
 <style>
 /* ===== TuniFlow · tableau de bord cinématique (mode de transport → décor) ===== */
@@ -1037,6 +1039,14 @@ body.marp .main .head h1{color:var(--mt)}
 @media(prefers-reduced-motion:reduce){.mcard,.mres{animation:none}.mpill.on i{animation:none}}
 
 </style>
+<style>
+#tfl-load{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(6,12,24,.92);color:#e8eef9;font:500 15px Inter,system-ui,sans-serif}
+#tfl-load div{display:flex;flex-direction:column;align-items:center;gap:14px}
+#tfl-load span{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#46d3ec;animation:tflspin .9s linear infinite}
+@keyframes tflspin{to{transform:rotate(360deg)}}
+body.live [data-act="reset"]{display:none!important}
+
+</style>
 </head>
 <body>
 <div id="app"><p style="padding:40px">Chargement de TuniFlow…</p></div>
@@ -1148,7 +1158,7 @@ function seed(){
 let D;
 try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!D||!D.co)D=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const save=()=>{if(window.TFL&&window.TFL.on){window.TFL.push();return}try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 const CO=id=>D.co.find(c=>c.id===id)||{name:'TuniFlow',id};
 const role=()=>(D.sess&&((typeof ssGet==='function'&&ssGet('tf:role'))||D.sess.role))||null;
 const me=()=>Object.assign({},USERS[role()],((D&&D.prof)||{})[role()]||{});
@@ -2151,7 +2161,7 @@ function v3After(h){if(h==='restrictions')fillRestr();if(h==='fermetures'&&!HOL.
    Le serveur fourni (dossier server/) apporte le mode production : WebSocket, SQLite,
    contrôle d’accès côté serveur, fichiers sécurisés, audit.
    ===================================================================== */
-const CKEY='tuniflow:chat:v1';
+let CKEY='tuniflow:chat:v1';
 const SYSL={BOOKED:'Expédition confirmée',DOCS:'Enlèvement planifié',LOADED:'Marchandise enlevée',TRANSIT:'Camion parti',PORT:'Dédouanement en cours',DEPARTED:'Expédition en transit',ARRIVED:'Livraison planifiée',DELIVERED:'Marchandise livrée',COMPLETED:'Dossier clôturé : preuve de livraison disponible',INCIDENT:'Incident signalé'};
 const DOCK={INV:'Facture commerciale',PL:'Liste de colisage',CMR:'Lettre de voiture CMR',BL:'Connaissement (B/L)',DN:'Bon de livraison',CUS:'Document douanier',IMG:'Image',OTH:'Autre document'};
 const FTYPES={'application/pdf':'PDF','image/jpeg':'Image','image/png':'Image','image/webp':'Image','application/msword':'Word','application/vnd.openxmlformats-officedocument.wordprocessingml.document':'Word','application/vnd.ms-excel':'Excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'Excel','text/csv':'CSV'};
@@ -2390,14 +2400,14 @@ document.addEventListener('click',e=>{
   else if(act==='close'){closeModal()}
   else if(act==='accept'){const q=D.quotes.find(x=>x.id===id);openModal(`<h3>Retenir l’offre de ${esc(CO(q.carrier).name)} ?</h3><p>${eur(q.price)} · ${q.days} jours. Les autres offres seront refusées et la mission sera créée.</p><div class="acts"><button data-act="close">Annuler</button><button class="pri" data-act="doaccept" data-id="${q.id}">Confirmer la réservation</button></div>`)}
   else if(act==='doaccept'){const q=D.quotes.find(x=>x.id===id),r=R(q.req);quotesOf(r.id).forEach(x=>x.st=x.id===q.id?'Retenue':'Non retenue');r.status='Attribuée';
-    const c=CO(q.carrier);const s={id:r.id,req:r.id,client:r.client,carrier:q.carrier,status:'BOOKED',resume:null,from:r.from,to:r.to,cc:r.cc,mode:r.mode,cargo:r.cargo,pallets:r.pallets,weight:r.weight,incoterm:r.incoterm,price:q.price,days:q.days,pickup:r.pickup,eta:iso(pd(r.pickup).getTime()+q.days*864e5),vessel:r.mode==='RORO'?'MV Carthage Horizon':null,driver:['Chauffeur à affecter','—','—'],loc:'En attente d’enlèvement à '+r.from,events:[],docs:[{t:'INV',st:'Manquant'},{t:'PL',st:'Manquant'},{t:'EUR1',st:'Manquant'}],incidents:[],msgs:[]};
+    const c=CO(q.carrier);const s={id:r.id,req:r.id,client:r.client,carrier:q.carrier,status:'BOOKED',resume:null,from:r.from,to:r.to,cc:r.cc,mode:r.mode,cargo:r.cargo,pallets:r.pallets,weight:r.weight,incoterm:r.incoterm,price:q.price,days:q.days,pickup:r.pickup,eta:iso(pd(r.pickup).getTime()+q.days*864e5),vessel:(!(window.TFL&&TFL.on)&&r.mode==='RORO')?'MV Carthage Horizon':null,driver:['Chauffeur à affecter','—','—'],loc:'En attente d’enlèvement à '+r.from,events:[],docs:[{t:'INV',st:'Manquant'},{t:'PL',st:'Manquant'},{t:'EUR1',st:'Manquant'}],incidents:[],msgs:[]};
     addEvent(s,'BOOKED','Plateforme TuniFlow');D.ships.push(s);notify('carrier',`Mission remportée : SHP-${s.id}`,`${CO(r.client).name} a retenu votre offre de ${eur(q.price)}.`,'mission-'+s.id);
-    quotesOf(r.id).filter(x=>x.st==='Non retenue').forEach(x=>{if(x.carrier===USERS.carrier.co)notify('carrier',`Offre non retenue : REQ-${r.id}`,'Le client a choisi une autre offre.','offres')});
+    quotesOf(r.id).filter(x=>x.st==='Non retenue').forEach(x=>{if((window.TFL&&TFL.on)||x.carrier===USERS.carrier.co){notify('carrier',`Offre non retenue : REQ-${r.id}`,'Le client a choisi une autre offre.','offres');D.notes[0].co=x.carrier}});
     save();closeModal();toast(`Réservé avec ${c.name}`);go('exp-'+s.id)}
   else if(act==='quote'){openQuote(id)}
   else if(act==='next'){const s=SH(id),i=STEPS.indexOf(s.status),n=STEPS[i+1];s.status=n;
     s.loc=n==='DOCS'?'Documents vérifiés, enlèvement planifié':n==='LOADED'?s.from+', chargement terminé':n==='TRANSIT'?'Route vers le port de départ':n==='PORT'?(s.mode==='AIR'?'Aéroport Tunis-Carthage':'Port de Radès'):n==='DEPARTED'?(s.vessel?'À bord du '+s.vessel:'En transit international'):n==='ARRIVED'?s.to+', déchargement':s.to+', livré';
-    if(n==='DOCS'&&s.driver[0]==='Chauffeur à affecter')s.driver=['Kamel Ben Mahmoud','+216 98 440 219','214 TN 8902'];
+    if(!(window.TFL&&TFL.on)&&n==='DOCS'&&s.driver[0]==='Chauffeur à affecter')s.driver=['Kamel Ben Mahmoud','+216 98 440 219','214 TN 8902'];
     s.incidents.forEach(x=>x.open=false);if(n==='LOADED'&&!s.docs.some(d=>d.t==='CMR'))s.docs.push({t:'CMR',st:'Valide'});
     addEvent(s,n,s.loc);notify('client',`SHP-${s.id} : ${SL[n]}`,s.loc,'exp-'+s.id);save();toast('Statut mis à jour : '+SL[n]);render()}
   else if(act==='incident'){openModal(`<h3>Signaler un incident sur SHP-${id}</h3><form class="form" id="f-inc" data-id="${id}" novalidate><div class="grid2"><label>Catégorie<select name="cat"><option>Douane</option><option>Météo</option><option>Avarie</option><option>Retard</option><option>Autre</option></select></label><label>Gravité<select name="sev"><option>Faible</option><option selected>Moyenne</option><option>Élevée</option></select></label></div><label>Titre<input name="title" required></label><label>Description<textarea name="desc" rows="3" required></textarea></label><label>Retard estimé (heures)<input name="delay" type="number" min="0" value="0"></label><div class="err" id="inc-err"></div><div class="acts"><button type="button" data-act="close">Annuler</button><button class="pri" type="submit">Signaler</button></div></form>`)}
@@ -2420,12 +2430,12 @@ document.addEventListener('submit',e=>{
     f.outerHTML=`<div class="ok-box"><b>Demande envoyée.</b><p style="margin:6px 0 0">L’équipe TuniFlow vérifie les informations de ${esc(v.name.trim())} avant d’activer le compte. Dans la démo, vous pouvez la voir et la valider depuis <a href="#" data-act="demo" data-r="admin">l’espace administrateur</a>.</p></div>`}
   else if(f.id==='f-contact'){if(!v.name.trim()||!/^\S+@\S+\.\S+$/.test(v.email)||!v.msg.trim())return err('#ct-err','Nom, e-mail valide et message sont requis.');(D.contacts=D.contacts||[]).unshift({name:v.name.trim(),co:v.co.trim(),email:v.email.trim(),msg:v.msg.trim(),at:new Date().toISOString()});save();f.outerHTML='<div class="ok-box"><b>Message enregistré.</b><p style="margin:6px 0 0">Il apparaît dans l’espace administrateur de la démo.</p></div>'}
   else if(f.id==='f-req'){{const ge=checkGeo('o')||checkGeo('d');if(ge)return err('#req-err',ge)}if(!v.cargo.trim())return err('#req-err','Indiquez la marchandise.');if(+v.pallets<1||+v.weight<1)return err('#req-err','Palettes et poids doivent être positifs.');
-    const id=Math.max(...D.reqs.map(r=>r.id))+1;const O=getGeo('o'),Dd=getGeo('d');const r={id,client:USERS.client.co,from:O.city,fromCc:O.cc,fromRegion:O.region,fromZip:O.zip,fromLoc:O.loc,to:Dd.city,cc:Dd.cc,toRegion:Dd.region,toZip:Dd.zip,toLoc:Dd.loc,mode:v.mode,cargo:v.cargo.trim(),pallets:+v.pallets,weight:+v.weight,incoterm:v.incoterm,pickup:v.pickup,deadline:hrs(-v.hours),status:'Ouverte',notes:v.notes.trim()};
+    const LV=window.TFL&&window.TFL.on;const id=LV?TFL.nextId():Math.max(...D.reqs.map(r=>r.id))+1;if(id==null)return err('#req-err',TFL.idErr());const O=getGeo('o'),Dd=getGeo('d');const r={id,client:USERS.client.co,from:O.city,fromCc:O.cc,fromRegion:O.region,fromZip:O.zip,fromLoc:O.loc,to:Dd.city,cc:Dd.cc,toRegion:Dd.region,toZip:Dd.zip,toLoc:Dd.loc,mode:v.mode,cargo:v.cargo.trim(),pallets:+v.pallets,weight:+v.weight,incoterm:v.incoterm,pickup:v.pickup,deadline:hrs(-v.hours),status:'Ouverte',notes:v.notes.trim()};
     Object.assign(r,{ctype:v.ctype||'',wanted:v.wanted||'',vol:v.vol||'',value:v.value||'',adr:v.adr==='on',temp:v.temp||'',consignee:(v.consignee||'').trim(),oStreet:(v.oStreet||'').trim().slice(0,160),dStreet:(v.dStreet||'').trim().slice(0,160),oContact:(v.oContact||'').trim(),opts:[['o_ins','Assurance'],['o_tail','Hayon élévateur'],['o_appt','Livraison sur rendez-vous'],['o_cust','Dédouanement']].filter(([k])=>v[k]==='on').map(x=>x[1]).concat(v.adr==='on'?['Marchandise dangereuse (ADR)']:[],v.temp?[v.temp]:[]),files:Object.values(WZF).filter(Boolean)});D.draft=null;
-    D.reqs.push(r);notify('carrier',`Nouvelle demande REQ-${id}`,`${r.from} → ${r.to}, ${r.pallets} palettes.`,'bourse-'+id);save();const nq=simulateQuotes(r);toast(nq?'Demande publiée. Les transporteurs de la démo répondent dans quelques secondes.':'Demande publiée. Aucun transporteur de la démo ne dessert encore ce pays.');go('envoyee-'+id)}
+    D.reqs.push(r);notify('carrier',`Nouvelle demande REQ-${id}`,`${r.from} → ${r.to}, ${r.pallets} palettes.`,'bourse-'+id);save();const nq=simulateQuotes(r);toast(nq?'Demande publiée. Les transporteurs de la démo répondent dans quelques secondes.':((window.TFL&&TFL.on)?'Demande publiée. Les transporteurs vérifiés sont prévenus et peuvent vous faire une offre.':'Demande publiée. Aucun transporteur de la démo ne dessert encore ce pays.'));go('envoyee-'+id)}
   else if(f.id==='f-quote'){if(!(+v.price>0)||!(+v.days>0))return err('#q-err','Indiquez un prix et un délai valides.');const r=R(f.dataset.id);const incl=new FormData(f).getAll('incl');
     D.quotes.push({id:'q'+Date.now(),req:r.id,carrier:USERS.carrier.co,price:+v.price,days:+v.days,valid:+v.valid,incl:['Fret principal',...incl],excl:['Assurance','Frais portuaires','Dédouanement','POD'].filter(x=>!incl.includes(x)),notes:v.notes.trim(),st:'Envoyée',at:new Date().toISOString()});
-    if(r.client===USERS.client.co)notify('client',`Nouvelle offre sur REQ-${r.id}`,`${CAR().name} propose ${eur(+v.price)}.`,'demande-'+r.id);save();closeModal();toast('Offre envoyée au client');go('offres')}
+    if((window.TFL&&TFL.on)||r.client===USERS.client.co)notify('client',`Nouvelle offre sur REQ-${r.id}`,`${CAR().name} propose ${eur(+v.price)}.`,'demande-'+r.id);save();closeModal();toast('Offre envoyée au client');go('offres')}
   else if(f.id==='f-inc'){if(!v.title.trim()||!v.desc.trim())return err('#inc-err','Titre et description requis.');const s=SH(f.dataset.id);s.resume=s.status;s.status='INCIDENT';s.incidents.push({cat:v.cat,sev:v.sev,title:v.title.trim(),desc:v.desc.trim(),delay:+v.delay||0,open:true,at:new Date().toISOString()});s.events.push({s:'INCIDENT',at:new Date().toISOString(),loc:s.loc,err:true,label:'Incident : '+v.title.trim()});notify('client',`Incident sur SHP-${s.id}`,v.title.trim(),'exp-'+s.id);notify('admin',`Incident sur SHP-${s.id}`,v.title.trim(),'exp-'+s.id);save();closeModal();toast('Incident signalé au client');render()}
   else if(f.id==='f-hov'){if(!TFP.valid(v.d))return err('#hov-err','Date invalide.');if(v.action==='add'&&!v.n.trim())return err('#hov-err','Indiquez un libellé.');(D.holOv=D.holOv||[]).push({cc:v.cc,d:v.d,n:v.n.trim(),action:v.action,note:v.note.trim(),at:new Date().toISOString()});save();rebuildStore();drawHolAdmin();toast('Correction enregistrée')}
   else if(f.id==='f-msg'){if(!v.t.trim())return;const s=SH(f.dataset.id),r=role();s.msgs.push({by:r,name:me().name,text:v.t.trim(),at:new Date().toISOString()});notify(r==='client'?'carrier':'client',`Message sur SHP-${s.id}`,v.t.trim().slice(0,80),(r==='client'?'mission-':'exp-')+s.id);save();render()}
@@ -3023,6 +3033,247 @@ document.addEventListener('change',e=>{const m={'mf-v':'v','mf-p':'p','mf-l':'l'
 document.addEventListener('input',e=>{if(e.target.id==='mf-q'){MF.q=e.target.value;clearTimeout(mPaint.t);mPaint.t=setTimeout(()=>{const el=$('#mar-list');if(el){const pos=e.target.selectionStart;mPaint();const q=$('#mf-q');if(q){q.focus();try{q.setSelectionRange(pos,pos)}catch(x){}}}},200)}});
 setInterval(()=>{if(!$('#mar-list')||document.hidden||!MS.cfg.proxy||MBUSY)return;if(!MS.last||Date.now()-new Date(MS.last)>=MS.cfg.poll*6e4)mRefresh(false)},60000);
 {const base=render;render=function(){if(MG.gl&&!(decodeURIComponent(location.hash.slice(1))==='maritime')){try{MG.gl.dispose()}catch(e){}MG.gl=null;MG.sig=''}base();const on=!!$('#mar-list');document.body.classList.toggle('marp',on);if(on){MG.sig='';MG.gl&&(MG.gl.dispose(),MG.gl=null);mPaint();if(MS.cfg.proxy&&(!MS.last||Date.now()-new Date(MS.last)>=MS.cfg.ttl*6e4))mRefresh(false)}}}
+
+
+/* ===== live ===== */
+/* =====================================================================
+   TuniFlow · mode réel (Supabase)
+   - Démo inchangée : boutons « Essayer la démo » = données fictives locales.
+   - Compte réel : inscription / connexion par e-mail, données partagées en ligne,
+     mises à jour en temps réel entre client, transporteur et administrateur.
+   ===================================================================== */
+const TFL=window.TFL=(()=>{
+  const cfg=window.TF_CONFIG||{};
+  const T={ready:!!(cfg.url&&cfg.key&&window.supabase&&window.supabase.createClient),on:false,sb:null,uid:null,prof:null,pool:[],snap:{co:{},reqs:{},quotes:{},ships:{},notes:{}},
+    chatSent:new Set(),chatSeen:new Set(),demoD:null,chan:null,pend:false,lastPull:0,poolBusy:false};
+  if(!T.ready)return T;
+  T.sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  T.U0=JSON.parse(JSON.stringify(USERS));
+  const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
+  T.ss=ss;
+  const J=x=>JSON.stringify(x);
+  const LREAD='tuniflow:live:read';
+  const readLocal=()=>{try{return JSON.parse(localStorage.getItem(LREAD))||{}}catch(e){return {}}};
+  const setReadLocal=id=>{const r=readLocal();r[id]=1;try{localStorage.setItem(LREAD,J(r))}catch(e){}};
+  const errFr=m=>{m=String(m||'');
+    if(/Invalid login credentials/i.test(m))return 'E-mail ou mot de passe incorrect.';
+    if(/Email not confirmed/i.test(m))return 'Confirmez d’abord votre adresse e-mail : ouvrez le lien reçu par e-mail.';
+    if(/already registered|already exists/i.test(m))return 'Un compte existe déjà avec cet e-mail. Connectez-vous.';
+    if(/rate limit|too many/i.test(m))return 'Trop de tentatives. Patientez quelques minutes puis réessayez.';
+    if(/password/i.test(m)&&/(short|weak|characters)/i.test(m))return 'Mot de passe trop faible : au moins 8 caractères, avec lettres et chiffres.';
+    if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'Connexion au serveur impossible. Vérifiez votre connexion Internet.';
+    return 'Erreur : '+m};
+  T.errFr=errFr;
+
+  /* ---------- chargement des données ---------- */
+  const fixShip=s=>{s.events=s.events||[];s.docs=s.docs||[];s.incidents=s.incidents||[];s.msgs=s.msgs||[];s.driver=s.driver||['Chauffeur à affecter','—','—'];return s};
+  async function pull(){
+    const sb=T.sb,isA=T.prof.role==='admin';
+    const q=[sb.from('companies').select('id,status,data'),sb.from('requests').select('id,data').order('id',{ascending:false}).limit(500),
+      sb.from('quotes').select('id,data').limit(2000),sb.from('shipments').select('id,data').order('id',{ascending:false}).limit(500),
+      sb.from('notifications').select('id,to_role,to_co,read,data,created_at').order('created_at',{ascending:false}).limit(200)];
+    if(isA)q.push(sb.from('contacts').select('id,data,created_at').order('created_at',{ascending:false}).limit(200));
+    const r=await Promise.all(q);const bad=r.find(x=>x.error);if(bad)throw bad.error;
+    const rl=readLocal();
+    const co=r[0].data.map(x=>Object.assign({},x.data,{id:x.id,status:x.status}));
+    const reqs=r[1].data.map(x=>Object.assign({},x.data,{id:+x.id}));
+    const quotes=r[2].data.map(x=>Object.assign({},x.data,{id:x.id}));
+    const ships=r[3].data.map(x=>fixShip(Object.assign({},x.data,{id:+x.id})));
+    const notes=r[4].data.map(x=>Object.assign({},x.data,{id:x.id,to:x.to_role,co:x.to_co,read:!!(x.read||rl[x.id]),at:x.data.at||x.created_at}));
+    const keep={};['sort','calUI','holOv','draft','prof','mar'].forEach(k=>{if(D&&D[k]!==undefined&&D.sess&&D.live)keep[k]=D[k]});
+    D=Object.assign({co,reqs,quotes,ships,notes,contacts:isA?(r[5].data||[]).map(x=>Object.assign({},x.data,{at:x.data.at||x.created_at})):[],sess:{role:T.prof.role},live:true},keep);
+    snapAll();T.lastPull=Date.now();
+  }
+  function snapAll(){T.snap={co:{},reqs:{},quotes:{},ships:{},notes:{}};
+    D.co.forEach(x=>T.snap.co[x.id]=J(x));D.reqs.forEach(x=>T.snap.reqs[x.id]=J(x));D.quotes.forEach(x=>T.snap.quotes[x.id]=J(x));
+    D.ships.forEach(x=>T.snap.ships[x.id]=J(x));D.notes.forEach(x=>T.snap.notes[x.id]=J(x))}
+  T.myCo=()=>T.prof&&T.prof.company_id;
+  T.me=()=>D.co.find(c=>c.id===T.myCo())||{};
+  T.verified=()=>T.me().status==='Vérifié';
+
+  /* ---------- numéros de demande ---------- */
+  async function refill(){if(T.poolBusy||T.pool.length>=3||T.prof.role!=='client'||!T.verified())return;T.poolBusy=true;
+    try{const {data,error}=await T.sb.rpc('alloc_req_ids',{n:5});if(!error&&data)T.pool.push(...data.map(x=>+(x.alloc_req_ids??x)))}catch(e){}T.poolBusy=false}
+  T.nextId=()=>{const id=T.pool.shift();refill();return id==null?null:id};
+  T.idErr=()=>!T.verified()?'Votre entreprise est en attente de validation par l’équipe TuniFlow. Vous pourrez publier des demandes dès qu’elle sera validée.':'Connexion au serveur en cours. Réessayez dans quelques secondes.';
+
+  /* ---------- envoi des changements ---------- */
+  const TB={co:['companies','co'],reqs:['requests','reqs'],quotes:['quotes','quotes'],ships:['shipments','ships']};
+  const rowOf={
+    co:c=>({id:c.id,data:c,status:c.status}),
+    reqs:r=>({id:r.id,client_co:r.client,status:r.status||'Ouverte',data:r}),
+    quotes:q=>({id:q.id,req_id:q.req,carrier_co:q.carrier,client_co:(R(q.req)||{}).client||T.myCo(),status:q.st||'Envoyée',data:q}),
+    ships:s=>({id:s.id,client_co:s.client,carrier_co:s.carrier,status:s.status,data:s})};
+  const mayWrite={co:c=>c.id===T.myCo()||T.prof.role==='admin',
+    reqs:r=>r.client===T.myCo()||T.prof.role==='admin',
+    quotes:q=>q.carrier===T.myCo()||(R(q.req)||{}).client===T.myCo()||T.prof.role==='admin',
+    ships:s=>s.client===T.myCo()||s.carrier===T.myCo()||T.prof.role==='admin'};
+  const noteTarget=n=>{
+    if(n.to==='admin')return {to_role:'admin',to_co:null};
+    if(n.co)return {to_role:n.to,to_co:n.co};
+    const m=String(n.go||'').match(/^(demande|envoyee|exp|mission|bourse|offre)-(\d+)/);const id=m&&+m[2];
+    if(n.to==='client'){const c=(R(id)||{}).client||(SH(id)||{}).client;return c?{to_role:'client',to_co:c}:null}
+    if(n.to==='carrier'){if(m&&m[1]==='bourse')return {to_role:'carrier',to_co:null};const c=(SH(id)||{}).carrier;return c?{to_role:'carrier',to_co:c}:null}
+    return null};
+  let busy=false,again=false;
+  T.push=async()=>{if(!T.on)return;if(busy){again=true;return}busy=true;
+    try{
+      const ops=[];
+      // ordre : entreprises, offres (statuts), demandes, expéditions
+      for(const k of ['co','quotes','reqs','ships']){const [table,arr]=TB[k];
+        for(const x of D[arr]){const s=J(x),old=T.snap[k][x.id];if(old===s)continue;if(!mayWrite[k](x)){T.snap[k][x.id]=s;continue}
+          const row=rowOf[k](x);
+          let res;
+          if(old===undefined){res=await T.sb.from(table).insert(row)}
+          else{const u=Object.assign({},row);delete u.id;if(k!=='co'){delete u.client_co;delete u.carrier_co;delete u.req_id}res=await T.sb.from(table).update(u).eq('id',x.id)}
+          if(res.error){ops.push(res.error.message);continue}
+          T.snap[k][x.id]=s}}
+      // notifications : chaque nouvelle notification part au bon destinataire ; on ne garde localement que les siennes
+      const keepN=[];
+      for(const n of D.notes){const old=T.snap.notes[n.id];
+        if(old===undefined){const tg=noteTarget(n);
+          if(tg){const data=Object.assign({},n);delete data.read;delete data.to;delete data.co;
+            const res=await T.sb.from('notifications').insert({id:n.id,to_role:tg.to_role,to_co:tg.to_co,data});if(res.error)ops.push(res.error.message)}
+          const forMe=tg&&tg.to_role===T.prof.role&&(tg.to_co===T.myCo()||(tg.to_co==null&&(tg.to_role!=='admin'||T.prof.role==='admin')));
+          if(forMe){keepN.push(n);T.snap.notes[n.id]=J(n)}}
+        else{keepN.push(n);const now=J(n);if(old!==now){const o=JSON.parse(old);
+          if(n.read&&!o.read){if(n.co&&n.co===T.myCo()||(n.to==='admin'&&T.prof.role==='admin'))await T.sb.from('notifications').update({read:true}).eq('id',n.id);else setReadLocal(n.id)}
+          T.snap.notes[n.id]=now}}}
+      if(keepN.length!==D.notes.length)D.notes=keepN;
+      if(ops.length){console.warn('TuniFlow sync',ops);toast('Une modification n’a pas pu être enregistrée en ligne. Rechargez la page.');}
+    }catch(e){console.warn(e);toast(errFr(e.message))}
+    busy=false;if(again){again=false;T.push()}};
+
+  /* ---------- temps réel ---------- */
+  let rt=null;const deferR=()=>{clearTimeout(rt);rt=setTimeout(()=>{const a=document.activeElement,typing=a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&!a.closest('.mar-bar'),modal=document.querySelector('#modal:not([hidden])');if(typing||modal){deferR();return}render()},400)};
+  T.applyRow=(table,row,del)=>{
+    const map={companies:['co','co'],requests:['reqs','reqs'],quotes:['quotes','quotes'],shipments:['ships','ships']}[table];
+    if(table==='chat_messages'){chatIn([row]);return}
+    if(table==='notifications'){if(del||!row)return;if(!((row.to_co&&row.to_co===T.myCo())||(!row.to_co&&row.to_role===T.prof.role)))return;const n=Object.assign({},row.data,{id:row.id,to:row.to_role,co:row.to_co,read:!!(row.read||readLocal()[row.id]),at:row.data.at||row.created_at});
+      const i=D.notes.findIndex(x=>x.id===n.id);if(i>=0)D.notes[i]=n;else{D.notes.unshift(n);toast(n.title||'Nouvelle notification')}T.snap.notes[n.id]=J(n);deferR();return}
+    if(!map)return;const [k,arr]=map;if(!row)return;
+    let x=Object.assign({},row.data,{id:k==='quotes'||k==='co'?row.id:+row.id});if(k==='co')x.status=row.status;if(k==='ships')fixShip(x);
+    const i=D[arr].findIndex(y=>y.id===x.id);if(del){if(i>=0)D[arr].splice(i,1);delete T.snap[k][x.id]}else{if(i>=0)D[arr][i]=x;else D[arr].unshift(x);T.snap[k][x.id]=J(x)}
+    if(k==='co'&&x.id===T.myCo())refill();
+    if(k==='ships'&&typeof chSync==='function')try{chSync()}catch(e){}
+    deferR()};
+  function listen(){if(T.chan)T.sb.removeChannel(T.chan);
+    const ch=T.sb.channel('tf-'+T.uid);
+    ['companies','requests','quotes','shipments','notifications','chat_messages'].forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},p=>T.applyRow(t,p.eventType==='DELETE'?p.old:p.new,p.eventType==='DELETE')));
+    T.chan=ch.subscribe()}
+  // filet de sécurité : rechargement complet toutes les 60 s si l'onglet est visible
+  setInterval(async()=>{if(!T.on||busy||document.hidden||Date.now()-T.lastPull<55000)return;const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;
+    try{const before=J([D.reqs,D.quotes,D.ships,D.notes,D.co]);await pull();await chatPull();if(J([D.reqs,D.quotes,D.ships,D.notes,D.co])!==before)deferR()}catch(e){}},15000);
+
+  /* ---------- messagerie ---------- */
+  function chatIn(rows){if(!rows.length||typeof chLoad!=='function')return;try{chSync()}catch(e){}
+    const c=chLoad();let ch=false;
+    for(const r of rows){const sid=+r.ship_id,m=r.data||{};if(!m.id||T.chatSent.has(m.id))continue;T.chatSeen.add(m.id);
+      if(!c.conv[sid]){const s=SH(sid);const at=m.at||new Date().toISOString();c.conv[sid]={ship:sid,created:at,confirmedAt:at,last:at,ro:null}}
+      c.msgs[sid]=c.msgs[sid]||[];if(c.msgs[sid].some(x=>x.id===m.id))continue;
+      c.msgs[sid].push(Object.assign({},m,{seq:nextSeq(c,sid)}));if(m.at>c.conv[sid].last)c.conv[sid].last=m.at;ch=true}
+    if(ch){CH=c;try{localStorage.setItem(CKEY,J(c))}catch(e){}try{typeof onChatChange==='function'&&onChatChange()}catch(e){}deferR()}}
+  async function chatPull(){const {data,error}=await T.sb.from('chat_messages').select('id,ship_id,data,created_at').order('created_at',{ascending:true}).limit(2000);if(!error&&data)chatIn(data)}
+  T.chatPush=async()=>{if(!T.on||typeof CH==='undefined')return;
+    for(const sid in CH.msgs)for(const m of CH.msgs[sid]){if(m.kind==='sys'||T.chatSent.has(m.id)||T.chatSeen.has(m.id))continue;T.chatSent.add(m.id);
+      const data=Object.assign({},m);delete data.seq;const {error}=await T.sb.from('chat_messages').insert({id:m.id,ship_id:+sid,data});if(error){T.chatSent.delete(m.id);console.warn(error)}}};
+
+  /* ---------- entrée / sortie ---------- */
+  T.enter=async session=>{
+    const u=session.user;T.uid=u.id;
+    const {data:prof,error}=await T.sb.from('profiles').select('id,role,company_id,name,email').eq('id',u.id).maybeSingle();
+    if(error||!prof)throw new Error(error?error.message:'Profil introuvable. Contactez TuniFlow.');
+    T.prof=prof;
+    if(!T.demoD)T.demoD=D;
+    await pull();
+    const lab={client:'Chargeur',carrier:'Transporteur',admin:'Administrateur TuniFlow'};
+    USERS[prof.role]=Object.assign({},USERS[prof.role],{name:prof.name||u.email,title:lab[prof.role],co:prof.company_id,email:prof.email||u.email});
+    CKEY='tuniflow:chat:live:'+u.id;CH=chLoad();T.chatSent=new Set();T.chatSeen=new Set();
+    Object.values(CH.msgs||{}).forEach(l=>l.forEach(m=>T.chatSeen.add(m.id)));
+    T.on=true;ss.set('tf:mode','live');ss.set('tf:role',null);document.body.classList.add('live');
+    try{chSync()}catch(e){}
+    await chatPull();
+    refill();listen();
+    if(T.prof.role!=='admin'&&!T.verified())setTimeout(()=>toast('Compte créé. En attente de validation par l’équipe TuniFlow.'),600)};
+  T.leave=async(signOut)=>{if(T.chan){T.sb.removeChannel(T.chan);T.chan=null}T.on=false;document.body.classList.remove('live');
+    if(signOut)try{await T.sb.auth.signOut()}catch(e){}
+    let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=(d&&d.co)?d:seed();D.sess=null;
+    CKEY='tuniflow:chat:v1';CH=chLoad();Object.keys(T.U0).forEach(k=>USERS[k]=Object.assign({},T.U0[k]));ss.set('tf:mode',signOut?null:'demo')};
+  T.hasStoredSession=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k))return true}}catch(e){}return false};
+  return T})();
+
+/* ---------- branchements dans l'application ---------- */
+if(TFL.ready){
+  // Pas de fausses offres automatiques en mode réel
+  {const _sim=simulateQuotes;simulateQuotes=r=>TFL.on?0:_sim(r)}
+
+  // Écran de chargement pendant la reconnexion
+  const loader=on=>{let el=document.getElementById('tfl-load');if(on&&!el){el=document.createElement('div');el.id='tfl-load';el.innerHTML='<div><span></span><p>Connexion à votre espace TuniFlow…</p></div>';document.body.appendChild(el)}else if(!on&&el)el.remove()};
+
+  // Connexion / inscription / contact en mode réel
+  document.addEventListener('submit',async e=>{const f=e.target;if(!['f-login','f-reg','f-contact'].includes(f.id))return;
+    const v=Object.fromEntries(new FormData(f));const err=(id,t)=>{const x=document.querySelector(id);if(x)x.textContent=t};
+    if(f.id==='f-login'){const em=(v.email||'').trim().toLowerCase();if(/@tuniflow\.demo$/.test(em)){if(TFL.on)await TFL.leave(false);return}
+      e.preventDefault();e.stopImmediatePropagation();if(!em||!v.pass)return err('#login-err','Indiquez votre e-mail et votre mot de passe.');
+      const b=f.querySelector('button[type=submit]');b.disabled=true;err('#login-err','');
+      try{const {data,error}=await TFL.sb.auth.signInWithPassword({email:em,password:v.pass});if(error)throw error;await TFL.enter(data.session);toast('Connecté : '+(USERS[role()]||{}).name);go('tableau')}
+      catch(x){err('#login-err',TFL.errFr(x.message))}b.disabled=false}
+    else if(f.id==='f-reg'){e.preventDefault();e.stopImmediatePropagation();
+      if(!v.name.trim()||!v.contact.trim())return err('#reg-err','Merci de remplir tous les champs obligatoires.');
+      {const ge=checkGeo('reg');if(ge)return err('#reg-err',ge)}
+      if(!/^\S+@\S+\.\S+$/.test(v.email))return err('#reg-err','Adresse e-mail invalide.');
+      if(v.phone.replace(/\D/g,'').length<8)return err('#reg-err','Numéro de téléphone invalide.');
+      if(v.pass.length<8)return err('#reg-err','Le mot de passe doit contenir au moins 8 caractères.');
+      if(v.pass!==v.pass2)return err('#reg-err','Les deux mots de passe ne correspondent pas.');
+      if(!v.terms)return err('#reg-err','Vous devez accepter les conditions.');
+      const G=getGeo('reg'),b=f.querySelector('button[type=submit]');b.disabled=true;err('#reg-err','');
+      try{const {data,error}=await TFL.sb.auth.signUp({email:v.email.trim().toLowerCase(),password:v.pass,options:{emailRedirectTo:location.origin+location.pathname+'#connexion',
+          data:{role:v.type==='Transporteur'?'carrier':'client',type:v.type,company:v.name.trim(),contact:v.contact.trim(),city:G.city,country:G.cc,region:G.region||'',zip:G.zip||'',phone:(($('#reg-ph')||{}).textContent||'')+' '+v.phone.trim(),volume:v.volume||'',lanes:(v.lanes||'').trim()}}});
+        if(error)throw error;
+        if(data.session){await TFL.enter(data.session);toast('Compte créé');go('tableau');return}
+        f.outerHTML=`<div class="ok-box"><b>Compte créé pour ${esc(v.name.trim())}.</b><p style="margin:6px 0 0">1. Ouvrez l’e-mail de confirmation envoyé à <b>${esc(v.email.trim())}</b> et cliquez sur le lien.<br>2. Connectez-vous avec votre e-mail et votre mot de passe.<br>3. L’équipe TuniFlow vérifie votre entreprise, puis active votre compte.</p><p style="margin:10px 0 0"><a href="#connexion">Aller à la connexion</a></p></div>`}
+      catch(x){err('#reg-err',TFL.errFr(x.message));b.disabled=false}}
+    else if(f.id==='f-contact'){e.preventDefault();e.stopImmediatePropagation();
+      if(!v.name.trim()||!/^\S+@\S+\.\S+$/.test(v.email)||!v.msg.trim())return err('#ct-err','Nom, e-mail valide et message sont requis.');
+      const {error}=await TFL.sb.from('contacts').insert({data:{name:v.name.trim().slice(0,80),co:(v.co||'').trim().slice(0,80),email:v.email.trim().slice(0,120),msg:v.msg.trim().slice(0,2000),at:new Date().toISOString()}});
+      if(error)return err('#ct-err',TFL.errFr(error.message));
+      f.outerHTML='<div class="ok-box"><b>Message envoyé.</b><p style="margin:6px 0 0">L’équipe TuniFlow vous répondra par e-mail.</p></div>'}
+  },true);
+
+  // Déconnexion, démo, réinitialisation
+  document.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
+    if(act==='logout'&&TFL.on){e.preventDefault();e.stopImmediatePropagation();await TFL.leave(true);toast('Déconnecté');go('accueil');render()}
+    else if(act==='demo'&&TFL.on){await TFL.leave(false)}
+    else if((act==='reset'||act==='doreset')&&TFL.on){e.preventDefault();e.stopImmediatePropagation();toast('Indisponible sur un compte réel')}
+  },true);
+
+  // Envoi automatique après chaque enregistrement
+  {const _chMut=chMut;chMut=fn=>{const r=_chMut(fn);if(TFL.on)TFL.chatPush();return r}}
+
+  // Page de connexion : compte réel + démo
+  vLogin=function(){return topPublic()+`<div class="page"><h1>Connexion</h1>
+<div class="box"><h3>Mon compte TuniFlow</h3><form class="form" id="f-login" novalidate><label>E-mail professionnel<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="pass" type="password" autocomplete="current-password" required></label><div class="err" id="login-err"></div><button class="pri" type="submit">Se connecter</button></form>
+<p class="small muted" style="margin:12px 0 0">Pas encore de compte ? <a href="#inscription">Créer un compte</a> · <a href="#" data-act="pwreset">Mot de passe oublié</a></p></div>
+<h2 style="margin-top:28px">Ou essayez la démo</h2><p class="muted">Données fictives, sans inscription. Rien n’est partagé avec les vrais comptes.</p>
+<div class="roles"><button data-act="demo" data-r="client">Client<span>ABC Manufacturing Tunisia : demandes, offres, suivi</span></button><button data-act="demo" data-r="carrier">Transporteur<span>Mediterranean Logistics : bourse de fret, missions</span></button><button data-act="demo" data-r="admin">Administrateur<span>Validation des comptes, supervision</span></button></div></div>`+footer()};
+  document.addEventListener('click',async e=>{const a=e.target.closest('[data-act="pwreset"]');if(!a)return;e.preventDefault();
+    const em=((document.querySelector('#f-login input[name=email]')||{}).value||'').trim();const out=document.querySelector('#login-err');
+    if(!/^\S+@\S+\.\S+$/.test(em)){if(out)out.textContent='Tapez d’abord votre e-mail dans la case ci-dessus, puis appuyez sur « Mot de passe oublié ».';return}
+    const {error}=await TFL.sb.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname+'#nouveau-mdp'});
+    if(out)out.textContent=error?TFL.errFr(error.message):'Un e-mail de réinitialisation a été envoyé à '+em+'.'});
+
+  // Nouveau mot de passe (lien reçu par e-mail)
+  TFL.sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){openModal(`<h3>Choisir un nouveau mot de passe</h3><form class="form" id="f-newpw" novalidate><label>Nouveau mot de passe<input name="p" type="password" minlength="8" autocomplete="new-password" required></label><div class="err" id="np-err"></div><div class="acts"><button class="pri" type="submit">Enregistrer</button></div></form>`)}});
+  document.addEventListener('submit',async e=>{if(e.target.id!=='f-newpw')return;e.preventDefault();e.stopImmediatePropagation();const p=e.target.p.value;
+    if(p.length<8){$('#np-err').textContent='Au moins 8 caractères.';return}const {error}=await TFL.sb.auth.updateUser({password:p});
+    if(error){$('#np-err').textContent=TFL.errFr(error.message);return}closeModal();toast('Mot de passe mis à jour')},true);
+
+  // Reconnexion automatique au chargement
+  if(TFL.ss.get('tf:mode')!=='demo'&&TFL.hasStoredSession()){TFL.pend=true;loader(true)}
+  TFL.sb.auth.getSession().then(async({data})=>{
+    if(data&&data.session&&TFL.ss.get('tf:mode')!=='demo'){try{await TFL.enter(data.session);const h=decodeURIComponent(location.hash.slice(1));if(!h||h==='connexion'||h==='accueil')go('tableau');else render()}catch(x){console.warn(x);toast(TFL.errFr(x.message))}}
+    TFL.pend=false;loader(false)}).catch(()=>{TFL.pend=false;loader(false)});
+}
 
 
 window.addEventListener('hashchange',render);
